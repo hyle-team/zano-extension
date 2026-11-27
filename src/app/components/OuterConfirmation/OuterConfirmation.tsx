@@ -220,6 +220,12 @@ const OuterConfirmation = () => {
 	const feeBig = new Decimal(fee);
 	const feeText = feeBig.toFixed();
 	const swapAmount = new Decimal(sendingAmount || 0);
+	const swapTotalText = (() => {
+		if (assetId === ZANO_ASSET_ID) {
+			return swapAmount.plus(feeBig).toFixed();
+		}
+		return showFee ? `${swapAmount.toFixed()} + Fee` : swapAmount.toFixed();
+	})();
 
 	const notEnoughFee = useMemo(() => {
 		return zanoBalance.lessThan(feeBig);
@@ -624,9 +630,7 @@ const OuterConfirmation = () => {
 									<p
 										className={`${styles.value} ${(isTransferMethod ? notEnoughAmount : notEnoughSwapAmount) ? styles.error : ''}`}
 									>
-										{isTransferMethod
-											? totalAmount
-											: Number(sendingAmount).toLocaleString()}
+										{isTransferMethod ? totalAmount : swapTotalText}
 									</p>
 								</div>
 
