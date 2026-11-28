@@ -204,15 +204,16 @@
 
 				.label,
 				.value {
-					font-size: 18px;
+					font-size: 16px;
 					font-weight: 600;
+					line-height: 1.25;
 				}
 
 				.totalValue {
 					display: flex;
 					flex-direction: column;
 					align-items: flex-end;
-					gap: 8px;
+					gap: 4px;
 				}
 
 				.ticker {
