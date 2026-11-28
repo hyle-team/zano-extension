@@ -312,7 +312,9 @@ function App() {
 					const result = (
 						<>
 							<span className={swapModalStyles.swapAmount}>{amount.toFixed()}</span>{' '}
-							{asset.ticker}
+							<span className={swapModalStyles.ticker} title={asset.ticker}>
+								{asset.ticker}
+							</span>
 						</>
 					);
 
@@ -346,16 +348,14 @@ function App() {
 					const sendingAsset = swap.currentAsset;
 					const sendingAmount = new Big(swap.currentAssetAmount);
 
-					swapParams.sending = getSwapAmountText(
-						sendingAmount,
-						sendingAsset as unknown as { ticker: string },
-					);
+					swapParams.sending = getSwapAmountText(sendingAmount, sendingAsset);
 
 					return {
 						id: e.id,
 						method: 'FINALIZE_IONIC_SWAP_REQUEST',
 						name: 'Ionic Swap',
 						sendingAmount: sendingAmount.toFixed(),
+						sendingTicker: sendingAsset.ticker,
 						assetId: swap?.currentAssetID,
 						params: [
 							{
@@ -440,6 +440,7 @@ function App() {
 								method: 'FINALIZE_ACCEPT_IONIC_SWAP_REQUEST',
 								name: 'Accept Ionic Swap',
 								sendingAmount: sendingAmount.toFixed(),
+								sendingTicker: sendingAsset.ticker,
 								assetId: e.sendingAsset.asset_id,
 								fee: getAcceptSwapFee(swap?.fee_paid_by_a),
 								params: [

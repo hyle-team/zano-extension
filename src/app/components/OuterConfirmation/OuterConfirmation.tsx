@@ -67,6 +67,7 @@ const OuterConfirmation = () => {
 		destinations,
 		assetId,
 		sendingAmount,
+		sendingTicker,
 		fee: reqFee,
 		serviceEntries,
 	} = req;
@@ -220,6 +221,23 @@ const OuterConfirmation = () => {
 	const feeBig = new Decimal(fee);
 	const feeText = feeBig.toFixed();
 	const swapAmount = new Decimal(sendingAmount || 0);
+	const isSendingZano = assetId === ZANO_ASSET_ID;
+	const swapTotalContent = (
+		<>
+			<p>
+				{(isSendingZano ? swapAmount.plus(feeBig) : swapAmount).toFixed()}
+				{sendingTicker && (
+					<>
+						{' '}
+						<span className={styles.ticker} title={sendingTicker}>
+							{sendingTicker}
+						</span>
+					</>
+				)}
+			</p>
+			{!isSendingZano && showFee && <p>{feeText} ZANO</p>}
+		</>
+	);
 
 	const notEnoughFee = useMemo(() => {
 		return zanoBalance.lessThan(feeBig);
@@ -621,13 +639,11 @@ const OuterConfirmation = () => {
 									className={`${styles.confirmation__bottom_row} ${styles.total}`}
 								>
 									<h5 className={styles.label}>Total</h5>
-									<p
-										className={`${styles.value} ${(isTransferMethod ? notEnoughAmount : notEnoughSwapAmount) ? styles.error : ''}`}
+									<div
+										className={`${styles.value} ${styles.totalValue} ${(isTransferMethod ? notEnoughAmount : notEnoughSwapAmount) ? styles.error : ''}`}
 									>
-										{isTransferMethod
-											? totalAmount
-											: Number(sendingAmount).toLocaleString()}
-									</p>
+										{isTransferMethod ? <p>{totalAmount}</p> : swapTotalContent}
+									</div>
 								</div>
 
 								{insufficientBalance && (
