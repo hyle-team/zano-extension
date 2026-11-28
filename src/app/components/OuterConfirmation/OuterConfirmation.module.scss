@@ -200,10 +200,28 @@
 			margin-inline: auto;
 
 			&.total {
+				align-items: flex-start;
+
 				.label,
 				.value {
 					font-size: 18px;
 					font-weight: 600;
+				}
+
+				.totalValue {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-end;
+					gap: 8px;
+				}
+
+				.ticker {
+					display: inline-block;
+					max-width: 120px;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+					vertical-align: bottom;
 				}
 			}
 

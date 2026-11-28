@@ -41,10 +41,14 @@ export type SwapRequest = {
 	id: string;
 	swap: {
 		destinationAddress: string;
-		destinationAsset: string;
+		destinationAsset: {
+			ticker: string;
+		};
 		destinationAssetAmount: string;
 		destinationAssetID: string;
-		currentAsset: string;
+		currentAsset: {
+			ticker: string;
+		};
 		currentAssetAmount: string;
 		currentAssetID: string;
 	};
