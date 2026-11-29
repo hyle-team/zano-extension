@@ -2,6 +2,7 @@ import JSONbig from 'json-bigint';
 // @ts-expect-error - Disabling TS error while importing /shared submodule
 // due to global tsconfig "moduleResolution" prop is set to "node"
 import { parseSecureMessageForSigning } from 'zano_web3/shared';
+import { getTransferAmountError } from './transferAmounts';
 import {
 	MAX_SERVICE_ENTRIES,
 	MAX_SERVICE_ENTRY_FLAGS,
@@ -778,19 +779,8 @@ async function processRequest(
 					? [{ address: request.destination, amount: request.amount }]
 					: request.destinations;
 
-				if (!Array.isArray(destinations) || destinations.length === 0) {
-					throw new Error('Invalid destination(s)');
-				}
-
-				const wrongDecimalPoint = destinations.some((dest) => {
-					// eslint-disable-next-line @typescript-eslint/no-unused-vars
-					const [_, dec] = dest.amount.toString().split('.');
-					return dec && dec.length > decimal_point;
-				});
-
-				if (wrongDecimalPoint) {
-					throw new Error('Invalid decimal amount(s)');
-				}
+				const amountError = getTransferAmountError(destinations, decimal_point);
+				if (amountError) throw new Error(amountError);
 
 				if (request.service_entries !== undefined) {
 					const serviceEntriesError = getServiceEntriesError(request.service_entries);
