@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext, useMemo, useRef, useCallback } from 'react';
 import { getCurrent, goBack } from 'react-chrome-extension-router';
 import Decimal from 'decimal.js';
+import { formatConsentAmount, sumConsentAmounts } from '../../utils/consentAmounts';
 import Button, { ButtonThemes } from '../UI/Button/Button';
 import styles from './OuterConfirmation.module.scss';
 import {
@@ -98,14 +99,11 @@ const OuterConfirmation = () => {
 		? Object.fromEntries((params as ParamsType[]).map((item) => [item.key, item.value]))
 		: {};
 
-	const totalAmount = Number(
+	const totalAmount = formatConsentAmount(
 		isMultipleDestinations
-			? destinations.reduce(
-					(sum: number, dest: { amount: number }) => sum + Number(dest.amount),
-					0,
-				)
-			: transactionParams.Amount,
-	).toLocaleString();
+			? sumConsentAmounts(destinations.map((dest: DestionationType) => dest.amount))
+			: transactionParams.Amount || 0,
+	);
 
 	const trackReachedBottom = useCallback(() => {
 		const container = scrollContainerRef.current;
