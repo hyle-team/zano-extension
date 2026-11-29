@@ -18,6 +18,7 @@ test('grouping and decimal separators follow locale without numeric coercion', (
 	assert.equal(format('1234567.000000000001', 'de-DE'), '1.234.567,000000000001');
 	assert.equal(format('1234567.5', 'hi-IN'), '12,34,567.5');
 	assert.equal(format('0', 'en-US'), '0');
+	assert.equal(format('-0.1', 'en-US'), '-0.1');
 });
 test('multi-recipient addition is exact beyond binary float and Decimal default precision', () => {
 	assert.equal(sum(['0.1', '0.2']), '0.3');
