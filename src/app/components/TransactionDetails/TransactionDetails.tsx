@@ -74,14 +74,16 @@ const PaymentCard: React.FC<{
 			)}
 			<div className={styles.payment__transfers}>
 				{group.subtransfers.map((transfer, index) => {
-					const amount = new Big(transfer.amount);
+					const amount = transfer.amount === 'N/A' ? undefined : new Big(transfer.amount);
 					const fixedFee = new Big(fee);
 
 					const isZano = transfer.assetId === ZANO_ASSET_ID;
 
 					let amountText: string;
 
-					if (isZano) {
+					if (amount === undefined) {
+						amountText = 'N/A';
+					} else if (isZano) {
 						if (!isInitiator || transfer.incoming) {
 							amountText = amount.toFixed();
 						} else {

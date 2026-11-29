@@ -23,6 +23,7 @@
 		"zano_web3": "^10.3.0"
 	},
 	"scripts": {
+		"test:regression": "node --test tests/*.test.cjs",
 		"build": "webpack --mode production",
 		"build:dev": "webpack --mode development --watch",
 		"precommit": "lint-staged",

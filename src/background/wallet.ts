@@ -1,6 +1,7 @@
 import forge from 'node-forge';
 import { Buffer } from 'buffer';
 import JSONbig from 'json-bigint';
+import { resolveHistoryDecimals, formatHistoryAmount } from './historyDecimals';
 import { apiCredentials } from './background';
 import { addZeros, computeWalletKey, removeZeros } from '../app/utils/utils';
 import { WALLET_MIXIN, ZANO_ASSET_ID } from '../constants';
@@ -505,10 +506,6 @@ export const getWalletData = async () => {
 			return 0;
 		});
 
-	function getAssetDecimalPoint(assetId: string): number | undefined {
-		return assets.find((asset) => asset.assetId === assetId)?.decimalPoint;
-	}
-
 	const balance = removeZeros(
 		balanceParsed.result.balances.find((asset) => asset.asset_info.asset_id === ZANO_ASSET_ID)
 			?.total || '0',
@@ -516,6 +513,17 @@ export const getWalletData = async () => {
 
 	const txDataResponse = await fetchTxData();
 	const txData: TransactionRaw[] = txDataResponse.result.transfers;
+	const historyDecimals = await resolveHistoryDecimals(
+		(txData ?? [])
+			.filter((tx) => !tx.is_service)
+			.flatMap((tx) =>
+				(Array.isArray(tx.subtransfers_by_pid) ? tx.subtransfers_by_pid : []).flatMap(
+					(group) => group.subtransfers.map((transfer) => transfer.asset_id),
+				),
+			),
+		new Map(assets.map((asset) => [asset.assetId, asset.decimalPoint])),
+		getAssetInfo,
+	);
 
 	let transactions: Transaction[] = [];
 
@@ -529,9 +537,9 @@ export const getWalletData = async () => {
 				const subtransfersByPidMapped = subtransfers_by_pid.map((group) => ({
 					paymentId: group.payment_id,
 					subtransfers: group.subtransfers.map((transfer) => ({
-						amount: removeZeros(
+						amount: formatHistoryAmount(
 							transfer.amount,
-							getAssetDecimalPoint(transfer.asset_id) || 12,
+							historyDecimals.get(transfer.asset_id),
 						),
 						assetId: transfer.asset_id,
 						incoming: transfer.is_income,
@@ -541,9 +549,9 @@ export const getWalletData = async () => {
 				const transfersMapped = subtransfers_by_pid
 					.flatMap((group) => group.subtransfers)
 					.map((transfer) => ({
-						amount: removeZeros(
+						amount: formatHistoryAmount(
 							transfer.amount,
-							getAssetDecimalPoint(transfer.asset_id) || 12,
+							historyDecimals.get(transfer.asset_id),
 						),
 						assetId: transfer.asset_id,
 						incoming: transfer.is_income,
